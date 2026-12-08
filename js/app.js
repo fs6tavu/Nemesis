@@ -90,7 +90,7 @@ function homeView() {
     <section class="card">
       <p class="label">${pickSession != null ? 'Séance choisie' : 'Prochaine séance'}</p>
       <h2>Séance ${sess.id} · ${sess.name}</h2>
-      <p class="muted small">Rotation A → B → C → D, sans jours fixes.${last ? ' Dernière : ' + last.sessionId + ', ' + dateFr(last.date) + '.' : ''}</p>
+      <p class="muted small">Rotation A → B → C → D, sans jours fixes.${last ? ' Dernière : ' + last.sessionId + ', ' + dateFr(last.date).replace(/\.$/, '') + '.' : ''}</p>
       <div class="seg">${SESSIONS.map((s, i) => `<button data-a="pick" data-i="${i}" class="${i === idx ? 'on' : ''}">${s.id}</button>`).join('')}</div>
     </section>
     <section class="card">
@@ -324,6 +324,15 @@ function restOverlay() {
   const frac = Math.max(0, Math.min(1, left / r.duration));
   const C = 2 * Math.PI * 88;
   const title = r.kind === 'cardio' ? 'Cardio' : 'Récupération';
+  if (r.mini) {
+    return `<div class="minirest ${over ? 'go' : ''}" id="overlay">
+      <button class="mr-main" data-a="restMax">
+        <span class="mr-ring"><svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="88"/><circle id="ringFill" class="fill" cx="100" cy="100" r="88" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg></span>
+        <span class="mr-txt"><b id="ringTxt">${over ? 'GO' : mmss(left)}</b><small>${over ? (r.kind === 'cardio' ? 'Cardio terminé' : 'C’est reparti !') : title + (r.next ? ' · ' + r.next : '')}</small></span>
+      </button>
+      <button class="btn primary sm" data-a="restEnd">${over ? 'OK' : 'Passer'}</button>
+    </div>`;
+  }
   return `<div class="overlay ${over ? 'go' : ''}" id="overlay">
     <p class="label">${over ? (r.kind === 'cardio' ? 'Cardio terminé' : 'C’est reparti !') : title}</p>
     <div class="ring">
@@ -337,6 +346,7 @@ function restOverlay() {
       <button class="btn primary" data-a="restEnd">${over ? 'Continuer' : 'Passer'}</button>
       <button class="btn ghost" data-a="restAdj" data-d="15">+15 s</button>
     </div>
+    ${r.kind === 'cardio' ? '' : '<button class="btn ghost wide" data-a="restMin">Voir l’exercice pendant la récup</button>'}
   </div>`;
 }
 
@@ -501,7 +511,8 @@ function render() {
   else if (view === 'library') html = libraryView();
   else { view = 'home'; html = homeView(); }
   const showNav = !(view === 'workout' && S.current);
-  app.innerHTML = `<main class="${showNav ? 'withnav' : ''}">${html}</main>${showNav ? nav() : ''}${view === 'workout' ? restOverlay() : ''}${sheetView()}${toast ? `<div class="toast">${toast}</div>` : ''}`;
+  const mini = view === 'workout' && S.current && S.current.rest && S.current.rest.mini;
+  app.innerHTML = `<main class="${showNav ? 'withnav' : ''}${mini ? ' withmini' : ''}">${html}</main>${showNav ? nav() : ''}${view === 'workout' ? restOverlay() : ''}${sheetView()}${toast ? `<div class="toast">${toast}</div>` : ''}`;
   bindChartTips(app);
 }
 
@@ -671,6 +682,7 @@ const actions = {
   },
   setDone: () => {
     unlockAudio();
+    if (S.current.rest && S.current.rest.kind !== 'cardio') S.current.rest = null;
     const it = curItem();
     const w = curLoadFor(it);
     if (w == null && !EXERCISES[it.ex].bw) {
@@ -685,6 +697,8 @@ const actions = {
   closeSheet: () => { sheet = null; },
   confirmYes: () => { const f = sheet.then; sheet = null; f(); },
   restAdj: d => { const r = S.current.rest; r.endAt += +d.d * 1000; r.duration = Math.max(r.duration, (r.endAt - Date.now()) / 1000); save(); },
+  restMin: () => { S.current.rest.mini = true; save(); },
+  restMax: () => { S.current.rest.mini = false; save(); },
   restEnd: () => {
     const c = S.current;
     if (c.rest && c.rest.kind === 'cardio') c.warmup.cardio = true;
@@ -814,10 +828,11 @@ setInterval(() => {
   if (!ov) return;
   if (left <= 0) {
     if (!ov.classList.contains('go')) {
+      ov.classList.add('go');
       if (c.rest.kind === 'cardio') c.warmup.cardio = true;
       render();
     }
-    if (left < -4 && c.rest.kind !== 'cardio') { c.rest = null; save(); render(); }
+    if (left < (c.rest.mini ? -8 : -4) && c.rest.kind !== 'cardio') { c.rest = null; save(); render(); }
     return;
   }
   const C = 2 * Math.PI * 88;
@@ -827,6 +842,14 @@ setInterval(() => {
   const t = document.getElementById('ringTxt');
   if (t) t.textContent = mmss(left);
 }, 250);
+
+function checkViewportGap() {
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const gap = standalone ? Math.max(0, screen.height - window.innerHeight) : 0;
+  document.documentElement.classList.toggle('vgap', gap > 20);
+}
+window.addEventListener('resize', checkViewportGap);
+checkViewportGap();
 
 if (S.current) keepAwake(true);
 render();
