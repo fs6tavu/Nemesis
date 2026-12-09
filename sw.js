@@ -1,4 +1,4 @@
-const CACHE = 'nemesis-v5';
+const CACHE = 'nemesis-v6';
 const FILES = [
   './',
   'index.html',

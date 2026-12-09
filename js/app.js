@@ -328,7 +328,7 @@ function restOverlay() {
   const r = c.rest;
   const left = (r.endAt - Date.now()) / 1000;
   const over = left <= 0;
-  const frac = Math.max(0, Math.min(1, left / r.duration));
+  const frac = over ? 1 : Math.max(0, Math.min(1, left / r.duration));
   const C = 2 * Math.PI * 88;
   const title = r.kind === 'cardio' ? 'Cardio' : 'Récupération';
   if (r.mini) {
