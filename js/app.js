@@ -852,14 +852,6 @@ setInterval(() => {
   if (t) t.textContent = mmss(left);
 }, 250);
 
-function checkViewportGap() {
-  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  const gap = standalone ? Math.max(0, screen.height - window.innerHeight) : 0;
-  document.documentElement.classList.toggle('vgap', gap > 20);
-}
-window.addEventListener('resize', checkViewportGap);
-checkViewportGap();
-
 if (S.current) keepAwake(true);
 render();
 
