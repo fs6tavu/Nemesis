@@ -1,6 +1,5 @@
 import { EXERCISES, SESSIONS, PHASES } from './data.js';
 
-const UNILATERAL = new Set(['elevLatPoulie', 'rowingHaltere']);
 const WORK_SEC = 45;
 const SETUP_SEC = 75;
 const MOBILITY_SEC = 150;
@@ -51,7 +50,7 @@ export function buildItems(session, phase, withApproach = true) {
 }
 
 export function itemSeconds(it) {
-  const work = UNILATERAL.has(it.ex) ? WORK_SEC * 2 : WORK_SEC;
+  const work = EXERCISES[it.ex].uni ? WORK_SEC * 2 : WORK_SEC;
   const remaining = it.sets - it.done.length;
   if (remaining <= 0) return 0;
   const approachSec = it.done.length === 0 ? it.approach * 75 : 0;

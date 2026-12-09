@@ -39,6 +39,13 @@ function loadLabel(exId, w) {
   return fmtKg(w) + ' kg' + (ex.perHand ? ' / haltère' : '');
 }
 
+function repsHint(exId) {
+  const ex = EXERCISES[exId];
+  if (ex.uni) return 'par bras : toutes les reps d’un côté, puis l’autre';
+  if (ex.perHand) return 'les deux bras en même temps';
+  return '';
+}
+
 function rirText(r) {
   if (r <= 0) return 'jusqu’à l’échec (plus aucune rep possible)';
   if (r === 1) return 'il doit te rester ~1 rep en réserve';
@@ -111,7 +118,7 @@ function planRow(it) {
   const l = S.loads[it.ex];
   const dropped = it.status === 'dropped';
   return `<li class="${dropped ? 'dropped' : ''}">
-    <div><strong>${ex.name}</strong><span class="muted small">${dropped ? 'retiré pour tenir le temps' : `${it.sets} × ${it.reps[0]}–${it.reps[1]} · récup ${mmss(it.rest)}`}</span></div>
+    <div><strong>${ex.name}</strong><span class="muted small">${dropped ? 'retiré pour tenir le temps' : `${it.sets} × ${it.reps[0]}–${it.reps[1]}${ex.uni ? ' par bras' : ''} · récup ${mmss(it.rest)}`}</span></div>
     <span class="load">${dropped ? '' : loadLabel(it.ex, l ? l.w : (ex.bw ? 0 : null))}</span>
   </li>`;
 }
@@ -233,7 +240,7 @@ function exerciseView() {
       </div>
       <div class="dots">${Array.from({ length: it.sets }, (_, i) => `<i class="${i < it.done.length ? 'd' : i === it.done.length ? 'c' : ''}"></i>`).join('')}</div>
       <div class="target">
-        <div><p class="label">Objectif</p><p class="tv">${it.reps[0]}–${it.reps[1]} reps</p><p class="small muted">${rirText(lastSet && tr > 0 && ex.type === 'iso' ? 0 : tr)}</p></div>
+        <div><p class="label">Objectif</p><p class="tv">${it.reps[0]}–${it.reps[1]} reps</p>${repsHint(it.ex) ? `<p class="small hint">${repsHint(it.ex)}</p>` : ''}<p class="small muted">${rirText(lastSet && tr > 0 && ex.type === 'iso' ? 0 : tr)}</p></div>
         <div class="loadbox">
           <p class="label">Charge</p>
           <div class="loadctl">
@@ -356,7 +363,7 @@ function sheetView() {
     const it = curItem();
     return `<div class="sheet-bg" data-a="closeSheet"></div><div class="sheet">
       <p class="label">Série ${it.done.length + 1} · ${loadLabel(it.ex, sheet.w)}</p>
-      <h3>Combien de reps ?</h3>
+      <h3>${EXERCISES[it.ex].uni ? 'Combien de reps par bras ?' : 'Combien de reps ?'}</h3>${EXERCISES[it.ex].uni ? '<p class="small muted">Si les deux bras n’en ont pas fait autant, note le chiffre du bras le plus faible.</p>' : ''}
       <div class="timepick">
         <button class="round" data-a="reps" data-d="-1">−</button>
         <div class="big" id="repsVal">${sheet.reps}</div>

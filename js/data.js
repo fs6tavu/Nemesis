@@ -147,6 +147,7 @@ export const EXERCISES = {
   },
   elevLatPoulie: {
     name: 'Élévation latérale à la poulie, 1 bras',
+    uni: true,
     alias: 'Poulie basse, poignée simple, le câble passe devant toi',
     equip: 'poulie', type: 'iso',
     muscles: ['deltLat'], secondary: ['trapezes'],
@@ -312,6 +313,7 @@ export const EXERCISES = {
   },
   rowingHaltere: {
     name: 'Rowing haltère 1 bras',
+    uni: true,
     equip: 'haltere', type: 'compound', perHand: true,
     muscles: ['dorsaux', 'dosMilieu'], secondary: ['deltPost', 'biceps'],
     cues: [
