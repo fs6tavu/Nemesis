@@ -290,6 +290,7 @@ function workoutView() {
       <button class="chip" data-a="endEarly">Finir</button>
     </header>
     <div class="budget ${late ? 'late' : ''}" id="budget">${budgetText(remaining, left)}</div>
+    ${c.rest && c.rest.mini ? restOverlay() : ''}
     ${body}
   `;
 }
@@ -520,7 +521,7 @@ function render() {
   else { view = 'home'; html = homeView(); }
   const showNav = !(view === 'workout' && S.current);
   const mini = view === 'workout' && S.current && S.current.rest && S.current.rest.mini;
-  app.innerHTML = `<main class="${showNav ? 'withnav' : ''}${mini ? ' withmini' : ''}">${html}</main>${showNav ? nav() : ''}${view === 'workout' ? restOverlay() : ''}${sheetView()}${toast ? `<div class="toast">${toast}</div>` : ''}`;
+  app.innerHTML = `<main class="${showNav ? 'withnav' : ''}">${html}</main>${showNav ? nav() : ''}${view === 'workout' && !mini ? restOverlay() : ''}${sheetView()}${toast ? `<div class="toast">${toast}</div>` : ''}`;
   bindChartTips(app);
 }
 
