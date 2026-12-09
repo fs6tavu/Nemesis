@@ -629,6 +629,7 @@ export const SESSIONS = [
 export const DEFAULT_SETTINGS = {
   phase: 'masse',
   sound: true,
+  approach: false,
   warmupCardio: 5,
   lastTime: 75,
   increments: { haltere: 2, barre: 2.5, smith: 2.5, machine: 5, poulie: 2.5, pdc: 2.5 },

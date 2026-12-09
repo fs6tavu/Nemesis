@@ -20,7 +20,7 @@ function phaseSets(item, phase) {
   return item.sets;
 }
 
-export function buildItems(session, phase) {
+export function buildItems(session, phase, withApproach = true) {
   const seen = new Set();
   let first = true;
   return session.items.map((it, idx) => {
@@ -28,7 +28,8 @@ export function buildItems(session, phase) {
     let approach = 0;
     if (ex.type === 'compound') {
       const fresh = ex.muscles.some(m => !seen.has(m));
-      if (first) { approach = 3; first = false; }
+      if (!withApproach) approach = 0;
+      else if (first) { approach = 3; first = false; }
       else if (fresh) approach = 1;
       ex.muscles.forEach(m => seen.add(m));
     }
@@ -165,7 +166,7 @@ export function growToFit(items, budgetSec, withWarmup, settings) {
 
 export function planSession(sessionIndex, minutes, settings) {
   const session = SESSIONS[sessionIndex];
-  const items = buildItems(session, settings.phase);
+  const items = buildItems(session, settings.phase, !!settings.approach);
   const budget = minutes * 60;
   let notes = shrinkToFit(items, budget, true, settings);
   if (!notes.length && settings.phase !== 'seche' && estimate(items, true, settings) < budget - 6 * 60) {

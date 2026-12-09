@@ -482,3 +482,4 @@ main.withmini { padding-bottom: calc(var(--safe-b) + 100px); }
 .mr-txt b { font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .mr-txt small { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .minirest.go .mr-txt small { color: var(--good); }
+.setting > span small { display: block; font-size: 12.5px; }

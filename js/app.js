@@ -128,7 +128,7 @@ function previewView() {
     </section>
     <section class="card">
       <p class="label">Échauffement · ${S.settings.warmupCardio + 2} min</p>
-      <p class="small">${S.settings.warmupCardio} min d’elliptique ou de rameur, puis mobilité des épaules. Les séries d’approche sont calculées avant les gros exercices.</p>
+      <p class="small">${S.settings.warmupCardio} min d’elliptique ou de rameur, puis mobilité des épaules.${S.settings.approach ? ' Les séries d’approche sont calculées avant les gros exercices.' : ' Fais la 1re série du 1er exercice un peu plus prudemment.'}</p>
     </section>
     <section class="card"><ul class="plan">${p.items.map(planRow).join('')}</ul></section>
     <button class="btn primary big-btn" data-a="start">Commencer</button>
@@ -180,10 +180,10 @@ function warmupView() {
       <p class="label">Étape 2 · Mobilité des épaules</p>
       <ul class="checks">${WARMUP_MOBILITY.map((m, i) => `<li><label><input type="checkbox" data-a="mob" data-i="${i}" ${w.mob[i] ? 'checked' : ''}><span><strong>${m.name}</strong><em>${m.detail}</em></span></label></li>`).join('')}</ul>
     </section>
-    <section class="card">
+    ${S.settings.approach ? `<section class="card">
       <p class="label">Étape 3 · Séries d’approche</p>
       <p class="small">Elles s’affichent au début de chaque gros exercice, avec les charges calculées.</p>
-    </section>
+    </section>` : ''}
     <button class="btn primary big-btn" data-a="warmupDone">Échauffement terminé</button>
   `;
 }
@@ -457,6 +457,7 @@ function settingsView() {
     </section>
     <section class="card">
       <p class="label">Séance</p>
+      <div class="setting"><span>Séries d’approche<small class="muted">Séries légères avant les gros exercices</small></span><button class="toggle ${st.approach ? 'on' : ''}" data-a="approachT"><i></i></button></div>
       <div class="setting"><span>Bip de fin de récup</span><button class="toggle ${st.sound ? 'on' : ''}" data-a="sound"><i></i></button></div>
       <div class="setting"><span>Cardio d’échauffement</span><div class="mini"><button class="round sm" data-a="cardioMin" data-d="-1">−</button><b>${st.warmupCardio} min</b><button class="round sm" data-a="cardioMin" data-d="1">+</button></div></div>
       <div class="setting"><span>Prochaine séance de la rotation</span><div class="seg sm">${SESSIONS.map((s, i) => `<button data-a="rot" data-i="${i}" class="${S.rotation % SESSIONS.length === i ? 'on' : ''}">${s.id}</button>`).join('')}</div></div>
@@ -762,6 +763,7 @@ const actions = {
     sheet = { type: 'confirm', title: 'Supprimer cette séance ?', text: 'Elle disparaîtra de l’historique et des courbes. Les charges prévues ne changent pas.', yes: 'Supprimer', then: () => { S.history.splice(+d.i, 1); save(); } };
   },
   phase: d => { S.settings.phase = d.v; save(); },
+  approachT: () => { S.settings.approach = !S.settings.approach; save(); },
   sound: () => { S.settings.sound = !S.settings.sound; unlockAudio(); save(); },
   cardioMin: d => { S.settings.warmupCardio = Math.max(0, Math.min(15, S.settings.warmupCardio + +d.d)); save(); },
   rot: d => { S.rotation = +d.i; pickSession = null; save(); },
