@@ -29,7 +29,10 @@ const mmss = s => {
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 };
 const mins = s => Math.round(s / 60);
-const dateFr = ts => new Date(ts).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+const dateFr = ts => {
+  const t = new Date(ts).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
 const ytUrl = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
 
 function loadLabel(exId, w) {
@@ -97,7 +100,7 @@ function homeView() {
     <section class="card">
       <p class="label">${pickSession != null ? 'Séance choisie' : 'Prochaine séance'}</p>
       <h2>Séance ${sess.id} · ${sess.name}</h2>
-      <p class="muted small">Rotation A → B → C → D, sans jours fixes.${last ? ' Dernière : ' + last.sessionId + ', ' + dateFr(last.date).replace(/\.$/, '') + '.' : ''}</p>
+      <p class="muted small">Rotation A → B → C → D, sans jours fixes.${last ? ' Dernière : ' + last.sessionId + ', ' + dateFr(last.date).toLowerCase() + '.' : ''}</p>
       <div class="seg">${SESSIONS.map((s, i) => `<button data-a="pick" data-i="${i}" class="${i === idx ? 'on' : ''}">${s.id}</button>`).join('')}</div>
     </section>
     <section class="card">
@@ -409,7 +412,7 @@ function historyView() {
   if (!S.history.length) return `<header class="top"><h1>Historique</h1></header><section class="card"><p class="muted">Aucune séance enregistrée pour l’instant.</p></section>`;
   return `<header class="top"><h1>Historique</h1></header>
     ${S.history.map((h, hi) => `<details class="card hist">
-      <summary><div><strong>Séance ${h.sessionId}</strong> · ${dateFr(h.date)}<span class="muted small">${h.name} · ${h.minutes} min · ${h.exercises.reduce((a, e) => a + e.sets.length, 0)} séries · ${PHASES[h.phase] ? PHASES[h.phase].short : ''}</span></div></summary>
+      <summary><div><strong>Séance ${h.sessionId}</strong><span>${dateFr(h.date)}</span><span class="muted small">${h.name}</span><span class="muted small">${h.minutes} min · ${((n) => n + (n > 1 ? ' séries' : ' série'))(h.exercises.reduce((a, e) => a + e.sets.length, 0))} · ${PHASES[h.phase] ? PHASES[h.phase].short : ''}</span></div></summary>
       <ul class="plan">${h.exercises.map(e => `<li><div><strong>${EXERCISES[e.ex] ? EXERCISES[e.ex].name : e.ex}</strong><span class="muted small">${e.sets.map(s => (EXERCISES[e.ex] && EXERCISES[e.ex].bw ? (s.w ? '+' + fmtKg(s.w) : 'PDC') : fmtKg(s.w)) + '×' + s.reps).join(' · ')}</span></div></li>`).join('')}</ul>
       <button class="link danger" data-a="delHist" data-i="${hi}">Supprimer cette séance</button>
     </details>`).join('')}`;
