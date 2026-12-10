@@ -16,7 +16,6 @@ let sheet = null;
 let toast = null;
 let progressEx = null;
 let libDetail = null;
-let showList = false;
 let wakeLock = null;
 let lastBeep = null;
 
@@ -272,7 +271,7 @@ function listBlock() {
     const can = it.status === 'todo' && it.key !== c.activeKey;
     return `<li class="${it.status}${it.key === c.activeKey ? ' active' : ''}"><button ${can ? `data-a="jump" data-k="${it.key}"` : 'disabled'}><span>${ex.name}</span><em>${st}</em></button></li>`;
   }).join('');
-  return `<section class="card"><button class="link" data-a="toggleList">${showList ? 'Masquer' : 'Voir'} toute la séance</button>${showList ? `<ul class="olist">${rows}</ul><p class="small muted">Touche un exercice pour le faire maintenant.</p>` : ''}</section>`;
+  return `<section class="card"><p class="label">Toute la séance</p><ul class="olist">${rows}</ul><p class="small muted">Touche un exercice pour le faire maintenant.</p></section>`;
 }
 
 function workoutView() {
@@ -745,8 +744,7 @@ const actions = {
       save();
     } };
   },
-  jump: d => { activate(d.k); showList = false; save(); },
-  toggleList: () => { showList = !showList; },
+  jump: d => { activate(d.k); save(); window.scrollTo(0, 0); },
   explain: d => { S.current.showExplain = d.ex; },
   known: d => {
     if (S.settings.known[d.ex]) delete S.settings.known[d.ex];
