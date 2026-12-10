@@ -564,12 +564,6 @@ export const EXERCISES = {
   }
 };
 
-export const WARMUP_MOBILITY = [
-  { name: 'Rotations de bras', detail: '10 grands cercles vers l’avant, 10 vers l’arrière' },
-  { name: 'Écartés d’élastique ou de poulie très légère', detail: '15 reps : bras tendus devant toi, ouvre-les sur les côtés' },
-  { name: 'Rotations externes à la poulie légère', detail: '12 reps par bras : coude collé au corps, tourne l’avant-bras vers l’extérieur' }
-];
-
 export const SESSIONS = [
   {
     id: 'A',

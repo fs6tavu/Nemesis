@@ -2,7 +2,6 @@ import { EXERCISES, SESSIONS, PHASES } from './data.js';
 
 const WORK_SEC = 45;
 const SETUP_SEC = 75;
-const MOBILITY_SEC = 150;
 
 export function baseRest(exId, prio) {
   const ex = EXERCISES[exId];
@@ -59,7 +58,7 @@ export function itemSeconds(it) {
 }
 
 export function warmupSeconds(settings) {
-  return settings.warmupCardio * 60 + MOBILITY_SEC;
+  return settings.warmupCardio * 60;
 }
 
 export function estimate(items, withWarmup, settings) {

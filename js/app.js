@@ -1,4 +1,4 @@
-import { EXERCISES, SESSIONS, PHASES, EQUIP, MUSCLES, VOLUME_GROUPS, WARMUP_MOBILITY } from './data.js';
+import { EXERCISES, SESSIONS, PHASES, EQUIP, MUSCLES, VOLUME_GROUPS } from './data.js';
 import * as store from './store.js';
 import {
   planSession, estimate, shrinkToFit, nextSetLoad, nextSessionLoad, approachSets,
@@ -137,8 +137,8 @@ function previewView() {
       ${p.notes.length ? `<div class="notes"><p class="label">Ajustements</p><ul>${p.notes.map(n => `<li>${n}</li>`).join('')}</ul></div>` : ''}
     </section>
     <section class="card">
-      <p class="label">Échauffement · ${S.settings.warmupCardio + 2} min</p>
-      <p class="small">${S.settings.warmupCardio} min d’elliptique ou de rameur, puis mobilité des épaules.${S.settings.approach ? ' Les séries d’approche sont calculées avant les gros exercices.' : ' Fais la 1re série du 1er exercice un peu plus prudemment.'}</p>
+      <p class="label">Échauffement · ${S.settings.warmupCardio} min</p>
+      <p class="small">${S.settings.warmupCardio} min d’elliptique ou de rameur.${S.settings.approach ? ' Les séries d’approche sont calculées avant les gros exercices.' : ' Fais la 1re série du 1er exercice un peu plus prudemment.'}</p>
     </section>
     <section class="card"><ul class="plan">${p.items.map(planRow).join('')}</ul></section>
     <button class="btn primary big-btn" data-a="start">Commencer</button>
@@ -181,17 +181,13 @@ function warmupView() {
   const cardioRunning = c.rest && c.rest.kind === 'cardio';
   return `
     <section class="card">
-      <p class="label">Étape 1 · Cardio léger</p>
+      <p class="label">${S.settings.approach ? "Étape 1 · " : ""}Cardio léger</p>
       <h2>${S.settings.warmupCardio} min d’elliptique ou de rameur</h2>
       <p class="small muted">Rythme modéré : tu dois pouvoir parler. Le but est de faire monter la température du corps, pas de te fatiguer.</p>
       ${w.cardio ? '<p class="ok">✓ Fait</p>' : cardioRunning ? '<p class="small">Chrono en cours…</p>' : `<div class="row"><button class="btn" data-a="cardio">Lancer le chrono</button><button class="btn ghost" data-a="cardioDone">Déjà fait</button></div>`}
     </section>
-    <section class="card">
-      <p class="label">Étape 2 · Mobilité des épaules</p>
-      <ul class="checks">${WARMUP_MOBILITY.map((m, i) => `<li><label><input type="checkbox" data-a="mob" data-i="${i}" ${w.mob[i] ? 'checked' : ''}><span><strong>${m.name}</strong><em>${m.detail}</em></span></label></li>`).join('')}</ul>
-    </section>
     ${S.settings.approach ? `<section class="card">
-      <p class="label">Étape 3 · Séries d’approche</p>
+      <p class="label">Étape 2 · Séries d’approche</p>
       <p class="small">Elles s’affichent au début de chaque gros exercice, avec les charges calculées.</p>
     </section>` : ''}
     <button class="btn primary big-btn" data-a="warmupDone">Échauffement terminé</button>
@@ -651,9 +647,8 @@ const actions = {
     }
     startWorkout();
   },
-  cardio: () => startRest(S.settings.warmupCardio * 60, 'cardio', 'Mobilité des épaules', ''),
+  cardio: () => startRest(S.settings.warmupCardio * 60, 'cardio', 'Premier exercice', ''),
   cardioDone: () => { S.current.warmup.cardio = true; save(); },
-  mob: (d, el) => { S.current.warmup.mob[+d.i] = el.checked; save(); return false; },
   warmupDone: () => { S.current.warmup.done = true; S.current.warmup.cardio = true; activate(nextTodoKey()); save(); },
   appr: (d, el) => {
     const c = S.current;
