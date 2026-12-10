@@ -288,7 +288,7 @@ function workoutView() {
       <button class="chip" data-a="endEarly">Finir</button>
     </header>
     <div class="budget ${late ? 'late' : ''}" id="budget">${budgetText(remaining, left)}</div>
-    ${c.rest && c.rest.mini ? restOverlay() : ''}
+    ${c.rest ? restOverlay() : ''}
     ${body}
   `;
 }
@@ -330,29 +330,13 @@ function restOverlay() {
   const frac = over ? 1 : Math.max(0, Math.min(1, left / r.duration));
   const C = 2 * Math.PI * 88;
   const title = r.kind === 'cardio' ? 'Cardio' : 'Récupération';
-  if (r.mini) {
-    return `<div class="minirest ${over ? 'go' : ''}" id="overlay">
-      <button class="mr-main" data-a="restMax">
-        <span class="mr-ring"><svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="88"/><circle id="ringFill" class="fill" cx="100" cy="100" r="88" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg></span>
-        <span class="mr-txt"><b id="ringTxt">${over ? 'GO' : mmss(left)}</b><small>${over ? (r.kind === 'cardio' ? 'Cardio terminé' : 'C’est reparti !') : title + (r.next ? ' · ' + r.next : '')}</small></span>
-      </button>
-      <button class="btn primary sm" data-a="restEnd">${over ? 'OK' : 'Passer'}</button>
-    </div>`;
-  }
-  return `<div class="overlay ${over ? 'go' : ''}" id="overlay">
-    <p class="label">${over ? (r.kind === 'cardio' ? 'Cardio terminé' : 'C’est reparti !') : title}</p>
-    <div class="ring">
-      <svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="88"/><circle id="ringFill" class="fill" cx="100" cy="100" r="88" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg>
-      <div class="ringtxt" id="ringTxt">${over ? 'GO' : mmss(left)}</div>
+  return `<div class="minirest ${over ? 'go' : ''}" id="overlay">
+    <div class="mr-main">
+      <span class="mr-ring"><svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="88"/><circle id="ringFill" class="fill" cx="100" cy="100" r="88" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}"/></svg></span>
+      <span class="mr-txt"><b id="ringTxt">${over ? 'GO' : mmss(left)}</b><small>${over ? (r.kind === 'cardio' ? 'Cardio terminé' : 'C’est reparti !') : title}</small>${r.note && !over ? `<small class="mr-note">${r.note}</small>` : ''}</span>
     </div>
-    ${r.next ? `<p class="next">Ensuite : <strong>${r.next}</strong></p>` : ''}
-    ${r.note ? `<p class="small note">${r.note}</p>` : ''}
-    <div class="row three">
-      <button class="btn ghost" data-a="restAdj" data-d="-15">−15 s</button>
-      <button class="btn primary" data-a="restEnd">${over ? 'Continuer' : 'Passer'}</button>
-      <button class="btn ghost" data-a="restAdj" data-d="15">+15 s</button>
-    </div>
-    ${r.kind === 'cardio' ? '' : '<button class="btn ghost wide" data-a="restMin">Voir l’exercice pendant la récup</button>'}
+    ${over ? '' : '<button class="btn ghost sm" data-a="restAdj" data-d="15">+15 s</button>'}
+    <button class="btn primary sm" data-a="restEnd">${over ? 'OK' : 'Passer'}</button>
   </div>`;
 }
 
@@ -518,8 +502,7 @@ function render() {
   else if (view === 'library') html = libraryView();
   else { view = 'home'; html = homeView(); }
   const showNav = !(view === 'workout' && S.current);
-  const mini = view === 'workout' && S.current && S.current.rest && S.current.rest.mini;
-  app.innerHTML = `<main class="${showNav ? 'withnav' : ''}">${html}</main>${showNav ? nav() : ''}${view === 'workout' && !mini ? restOverlay() : ''}${sheetView()}${toast ? `<div class="toast">${toast}</div>` : ''}`;
+  app.innerHTML = `<main class="${showNav ? 'withnav' : ''}">${html}</main>${showNav ? nav() : ''}${sheetView()}${toast ? `<div class="toast">${toast}</div>` : ''}`;
   bindChartTips(app);
 }
 
@@ -528,6 +511,7 @@ function startRest(duration, kind, next, note) {
   c.rest = { endAt: Date.now() + duration * 1000, duration, kind, next, note };
   lastBeep = null;
   save();
+  window.scrollTo(0, 0);
 }
 
 function startWorkout() {
@@ -703,8 +687,6 @@ const actions = {
   closeSheet: () => { sheet = null; },
   confirmYes: () => { const f = sheet.then; sheet = null; f(); },
   restAdj: d => { const r = S.current.rest; r.endAt += +d.d * 1000; r.duration = Math.max(r.duration, (r.endAt - Date.now()) / 1000); save(); },
-  restMin: () => { S.current.rest.mini = true; save(); },
-  restMax: () => { S.current.rest.mini = false; save(); },
   restEnd: () => {
     const c = S.current;
     if (c.rest && c.rest.kind === 'cardio') c.warmup.cardio = true;
@@ -838,7 +820,7 @@ setInterval(() => {
       if (c.rest.kind === 'cardio') c.warmup.cardio = true;
       render();
     }
-    if (left < (c.rest.mini ? -8 : -4) && c.rest.kind !== 'cardio') { c.rest = null; save(); render(); }
+    if (left < -8 && c.rest.kind !== 'cardio') { c.rest = null; save(); render(); }
     return;
   }
   const C = 2 * Math.PI * 88;

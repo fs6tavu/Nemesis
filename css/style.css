@@ -247,40 +247,6 @@ svg.body text { fill: var(--muted); font-size: 11px; }
 .olist .active span { color: var(--accent2); font-weight: 700; }
 .olist button:disabled { cursor: default; color: inherit; }
 
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  background: #0b0c10;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: calc(var(--safe-t) + 20px) 20px calc(var(--safe-b) + 20px);
-  text-align: center;
-}
-.overlay.go { background: #0b0c10; }
-.overlay .label { font-size: 15px; }
-.overlay.go .label { color: var(--good); font-size: 20px; }
-.ring { position: relative; width: min(72vw, 300px); aspect-ratio: 1; margin: 16px 0; }
-.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.ring circle { fill: none; stroke-width: 10; }
-.ring .track { stroke: #232733; }
-.ring .fill { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .25s linear; }
-.overlay.go .ring .fill { stroke: var(--good); }
-.ringtxt {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: min(18vw, 76px);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-.next { font-size: 17px; margin: 6px 0; }
-.note { color: var(--warn); }
-.overlay .row { width: 100%; max-width: 420px; margin-top: 18px; }
 
 .sheet-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); z-index: 30; }
 .sheet {
@@ -451,7 +417,6 @@ select {
   box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
 }
 
-.btn.wide { width: 100%; max-width: 420px; margin-top: 12px; }
 
 
 .minirest {
@@ -478,3 +443,4 @@ select {
 .minirest.go .mr-txt small { color: var(--good); }
 .setting > span small { display: block; font-size: 12.5px; }
 .hint { color: var(--accent2); font-weight: 600; margin: 2px 0 4px; }
+.mr-note { color: var(--warn) !important; white-space: normal !important; }
