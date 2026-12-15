@@ -551,7 +551,7 @@ function activate(key) {
 function replanAfterExercise() {
   const c = S.current;
   const left = c.minutes * 60 - elapsed();
-  const notes = shrinkToFit(c.items, left + 120, false, S.settings);
+  const notes = shrinkToFit(c.items, left + 120, false, S.settings, false);
   if (notes.length) flash('Séance ajustée au temps restant : ' + notes.join(' · '));
 }
 

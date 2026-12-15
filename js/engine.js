@@ -72,12 +72,12 @@ function pending(items) {
   return items.filter(i => i.status === 'todo' || i.status === 'active');
 }
 
-function cutSteps(items) {
+function cutSteps(items, allowDrop) {
   const steps = [];
   const byPrioDesc = p => pending(items).filter(i => i.prio === p).reverse();
   steps.push(() => {
     const t = byPrioDesc(4).find(i => i.status === 'todo');
-    if (!t) return null;
+    if (!t || !allowDrop) return null;
     t.status = 'dropped';
     return 'Retiré : ' + EXERCISES[t.ex].name;
   });
@@ -103,7 +103,7 @@ function cutSteps(items) {
   }
   steps.push(() => {
     const t = byPrioDesc(3).find(i => i.status === 'todo');
-    if (!t) return null;
+    if (!t || !allowDrop) return null;
     t.status = 'dropped';
     return 'Retiré : ' + EXERCISES[t.ex].name;
   });
@@ -115,7 +115,7 @@ function cutSteps(items) {
   });
   steps.push(() => {
     const t = byPrioDesc(2).find(i => i.status === 'todo');
-    if (!t) return null;
+    if (!t || !allowDrop) return null;
     t.status = 'dropped';
     return 'Retiré : ' + EXERCISES[t.ex].name;
   });
@@ -128,9 +128,9 @@ function cutSteps(items) {
   return steps;
 }
 
-export function shrinkToFit(items, budgetSec, withWarmup, settings) {
+export function shrinkToFit(items, budgetSec, withWarmup, settings, allowDrop = true) {
   const notes = [];
-  const steps = cutSteps(items);
+  const steps = cutSteps(items, allowDrop);
   for (const step of steps) {
     let guard = 0;
     while (estimate(items, withWarmup, settings) > budgetSec && guard < 30) {
