@@ -191,10 +191,14 @@ input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--accent); f
 .setcount span { font-size: 40px; color: var(--text); }
 .setcount small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; margin-top: 4px; }
 
-.dots { display: flex; gap: 6px; margin: 8px 0 14px; }
-.dots i { flex: 1; height: 6px; border-radius: 3px; background: var(--card2); }
-.dots i.d { background: var(--good); }
-.dots i.c { background: var(--accent); }
+.dots { display: flex; gap: 6px; margin: 2px 0 10px; }
+.dots > * { flex: 1; display: block; padding: 8px 0; border: 0; background: none; }
+.dots i { display: block; height: 6px; border-radius: 3px; background: var(--card2); }
+.dots .d i { background: var(--good); }
+.dots .c i { background: var(--accent); }
+.dots-hint { margin: -6px 0 12px; }
+.rir button.on { border-color: var(--good); }
+.wide-btn { width: 100%; margin-top: 10px; }
 
 .target { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
 .target > div { background: var(--card2); border-radius: 12px; padding: 12px; }

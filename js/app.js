@@ -236,7 +236,7 @@ function exerciseView() {
         </div>
         <div class="setcount"><span>${setNo}</span>/${it.sets}<small>série</small></div>
       </div>
-      <div class="dots">${Array.from({ length: it.sets }, (_, i) => `<i class="${i < it.done.length ? 'd' : i === it.done.length ? 'c' : ''}"></i>`).join('')}</div>
+      <div class="dots">${Array.from({ length: it.sets }, (_, i) => i < it.done.length ? `<button class="d" data-a="editSet" data-i="${i}" aria-label="Modifier la série ${i + 1}"><i></i></button>` : `<span class="${i === it.done.length ? 'c' : ''}"><i></i></span>`).join('')}</div>${it.done.length ? '<p class="small muted dots-hint">Touche une barre verte pour corriger une série.</p>' : ''}
       <div class="target">
         <div><p class="label">Objectif</p><p class="tv">${it.reps[0]}–${it.reps[1]} reps</p>${repsHint(it.ex) ? `<p class="small hint">${repsHint(it.ex)}</p>` : ''}<p class="small muted">${rirText(lastSet && tr > 0 && ex.type === 'iso' ? 0 : tr)}</p></div>
         <div class="loadbox">
@@ -345,7 +345,7 @@ function sheetView() {
   if (sheet.type === 'set') {
     const it = curItem();
     return `<div class="sheet-bg" data-a="closeSheet"></div><div class="sheet">
-      <p class="label">Série ${it.done.length + 1} · ${loadLabel(it.ex, sheet.w)}</p>
+      <p class="label">${sheet.edit != null ? 'Corriger la série ' + (sheet.edit + 1) : 'Série ' + (it.done.length + 1)} · ${loadLabel(it.ex, sheet.w)}</p>
       <h3>${EXERCISES[it.ex].uni ? 'Combien de reps par bras ?' : 'Combien de reps ?'}</h3>${EXERCISES[it.ex].uni ? '<p class="small muted">Si les deux bras n’en ont pas fait autant, note le chiffre du bras le plus faible.</p>' : ''}
       <div class="timepick">
         <button class="round" data-a="reps" data-d="-1">−</button>
@@ -354,10 +354,11 @@ function sheetView() {
       </div>
       <h3>Il t’en restait combien en réserve ?</h3>
       <div class="rir">
-        <button data-a="rir" data-v="0"><strong>0</strong><span>Échec, impossible d’en faire 1 de plus</span></button>
-        <button data-a="rir" data-v="1"><strong>1–2</strong><span>Dur, mais encore 1 ou 2</span></button>
-        <button data-a="rir" data-v="3"><strong>3+</strong><span>Trop facile</span></button>
+        <button data-a="rir" data-v="0" class="${sheet.rir === 0 ? 'on' : ''}"><strong>0</strong><span>Échec, impossible d’en faire 1 de plus</span></button>
+        <button data-a="rir" data-v="1" class="${sheet.rir === 1.5 ? 'on' : ''}"><strong>1–2</strong><span>Dur, mais encore 1 ou 2</span></button>
+        <button data-a="rir" data-v="3" class="${sheet.rir === 3 ? 'on' : ''}"><strong>3+</strong><span>Trop facile</span></button>
       </div>
+      ${sheet.edit != null ? '<p class="small muted">Touche le ressenti pour enregistrer la correction.</p><button class="btn ghost wide-btn" data-a="closeSheet">Annuler</button>' : ''}
     </div>`;
   }
   if (sheet.type === 'swap') {
@@ -683,7 +684,25 @@ const actions = {
     sheet = { type: 'set', reps: prevReps, w };
   },
   reps: d => { sheet.reps = Math.max(0, sheet.reps + +d.d); const e = document.getElementById('repsVal'); if (e) e.textContent = sheet.reps; return false; },
-  rir: d => logSet(+d.v === 1 ? 1.5 : +d.v),
+  rir: d => {
+    const v = +d.v === 1 ? 1.5 : +d.v;
+    if (sheet.edit == null) return logSet(v);
+    const it = curItem();
+    const s = it.done[sheet.edit];
+    s.reps = sheet.reps;
+    s.rir = v;
+    if (sheet.edit === it.done.length - 1 && it.done.length < it.sets) {
+      S.current.curLoad[it.key] = nextSetLoad(it, s, sheet.edit === 0 && !S.loads[it.ex] && !EXERCISES[it.ex].bw, S.settings);
+    }
+    sheet = null;
+    save();
+    flash('Série ' + (it.done.indexOf(s) + 1) + ' corrigée : ' + s.reps + ' reps.');
+  },
+  editSet: d => {
+    const it = curItem();
+    const s = it.done[+d.i];
+    sheet = { type: 'set', edit: +d.i, reps: s.reps, rir: s.rir, w: s.w };
+  },
   closeSheet: () => { sheet = null; },
   confirmYes: () => { const f = sheet.then; sheet = null; f(); },
   restAdj: d => { const r = S.current.rest; r.endAt += +d.d * 1000; r.duration = Math.max(r.duration, (r.endAt - Date.now()) / 1000); save(); },

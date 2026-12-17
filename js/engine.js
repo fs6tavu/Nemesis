@@ -166,7 +166,7 @@ export function planSession(sessionIndex, minutes, settings) {
   const session = SESSIONS[sessionIndex];
   const items = buildItems(session, settings.phase, !!settings.approach);
   const budget = minutes * 60;
-  let notes = shrinkToFit(items, budget, true, settings);
+  let notes = shrinkToFit(items, budget, true, settings, false);
   if (!notes.length && settings.phase !== 'seche' && estimate(items, true, settings) < budget - 6 * 60) {
     notes = growToFit(items, budget - 2 * 60, true, settings);
   }
